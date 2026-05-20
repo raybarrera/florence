@@ -1,0 +1,38 @@
+:: program main
+
+type notifier trait {
+	notify(string)
+}
+
+type emailNotifier struct {}
+
+emailNotifier :: fn notify(string msg) {
+	print("Sending email notify:")
+	print(msg)
+}
+
+// A base user struct
+type user struct {
+	string name
+}
+
+// A generic extension of user with a notifier constraint
+type userAccount<notifier T> user {
+	T client
+}
+
+userAccount :: fn alert(string msg) {
+	it.client.notify(msg)
+}
+
+fn main (...string argv) {
+	notifierInstance := emailNotifier{}
+	
+	// Instantiate generic userAccount with emailNotifier
+	account := userAccount<emailNotifier>{
+		user: user{name: "Alice"},
+		client: notifierInstance,
+	}
+	
+	account.alert("Your build succeeded!")
+}

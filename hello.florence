@@ -1,0 +1,5 @@
+:: program main
+
+fn main (...string argv) {
+	print("Hello, World!")
+}

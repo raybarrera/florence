@@ -1,0 +1,20 @@
+:: program main
+
+fn producer(chan<int> ch) {
+	print("Producer starting...")
+	sleep(50) // Simulate work
+	100 -> ch
+	print("Producer sent 100")
+}
+
+fn main (...string argv) {
+	c := NewChannel<int>()
+	
+	// Start producer concurrently using the '...' operator
+	producer(c)...
+	
+	print("Main thread waiting for message...")
+	msg := <- c
+	print("Main thread received:")
+	print(msg)
+}

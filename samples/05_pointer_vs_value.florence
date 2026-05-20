@@ -1,0 +1,54 @@
+:: program main
+
+type point struct {
+	int x
+	int y
+}
+
+// Value receiver method:
+// - Declared as 'point :: fn ...'
+// - 'it' is a value, not a pointer.
+// - Fields are accessed directly via 'it.x' (no '@' operator needed/allowed).
+// - Modifications to 'it' inside the method do not affect the original caller.
+point :: fn printCoordinates() {
+	print("X coordinate:")
+	print(it.x)
+	print("Y coordinate:")
+	print(it.y)
+}
+
+// Pointer receiver method:
+// - Declared as '*point :: fn ...'
+// - 'it' is a pointer.
+// - Mutating or accessing fields of 'it' requires the dereference operator '@' (e.g. '@it.x').
+// - Direct access 'it.x = ...' would trigger a compile error because a pointer type does not directly expose struct fields.
+// - Modifications affect the original struct instance.
+*point :: fn move(int dx, int dy) {
+	@it.x = @it.x + dx
+	@it.y = @it.y + dy
+}
+
+*point :: fn printDetails() {
+	print("Pointer it:")
+	print(it)
+	print("Dereferenced @it:")
+	print(@it)
+}
+
+fn main (...string argv) {
+	p := point{
+		x: 10,
+		y: 20,
+	}
+
+	p.printCoordinates()
+
+	// Move the point (calls the pointer receiver method)
+	p.move(5, 10)
+
+	print("Moved coordinates:")
+	p.printCoordinates()
+
+	// Demonstrate pointer vs dereferenced value printing
+	p.printDetails()
+}
