@@ -19,16 +19,16 @@ type game struct {
 // Declaring a type based on game
 type fpsGame game {}
 
-// Delcaring a type using generics
+// Declaring a type using generics
 type specialGame<rules T> game {
 	// T resolves to rules
 	T gameRules
 }
 
 // call the generic type `gameRules` `apply()` method. 
-// This is possible because the specialGame type generic field is constrainted to the rules trait.
+// This is possible because the specialGame type generic field is constrained to the rules trait.
 specialGame :: fn init() {
-	gamerules.apply()
+	it.gameRules.apply()
 }
 
 type specialRules struct {}
@@ -45,7 +45,7 @@ specialRules :: fn apply(){
 
 	//it.fps = 60 // Compile error. A pointer of type game does not have a field named "fps"
 	//The ... operator following a function invocation runs it concurrently
-	game.Update()...
+	it.Update(0.16)...
 }
 
 game :: fn setFps (int newFps) {
@@ -65,21 +65,33 @@ game :: fn Update (float64 deltaTime) {
 
 fn main (...string argv) {
 	c := NewChannel<int32>()
-	// Fire off a concurrent invocation of game.Start()
-	game.start()...
 	
-	// Not using concurrency causes this line to block until slowOp() returns
-	slowOp(c)
+	// Create an instance of game
+	g := game{}
+	
+	// Fire off a concurrent invocation of g.start()
+	g.start()...
+	
 	// The concurrent version below does not block
 	slowOp(c)...
 	i := <- c //i := 5
+	print("received channel val:")
+	print(i)
+	
+	// Instantiate generic type and run init
+	sr := specialRules{}
+	sg := specialGame<specialRules>{
+		gameRules: sr,
+	}
+	sg.init()
 
-	//TODO clear up the blocking/nonblocking nature of channels. The above would not work
+	arrayOfNames()
+	mapOfPeople()
 }
 
 fn slowOp(chan<int32> ch) {
-	sleep(10)
-	 5 -> ch
+	sleep(10) // sleep for 10ms
+	5 -> ch
 }
 
 fn arrayOfNames() {
@@ -89,6 +101,9 @@ fn arrayOfNames() {
 
 	//or initialize and assign
 	lastNames := ["McIlnay", "Barrera"]
+	
+	print(names[0])
+	print(lastNames[0])
 }
 
 fn mapOfPeople() {
@@ -97,10 +112,11 @@ fn mapOfPeople() {
 	persons := [string, string]{
 		"some": "one",
 	}
+	print(persons["some"])
 }
 
 ::package foo
 
 type doer trait {
 	Update(float64)
-} 
+}

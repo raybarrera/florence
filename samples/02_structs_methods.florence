@@ -1,0 +1,28 @@
+:: program main
+
+type counter struct {
+	int value `some metadata`
+}
+
+*counter :: fn increment() {
+	// Pointer receiver: mutate via @it
+	@it.value = @it.value + 1
+}
+
+counter :: fn display() {
+	// Value receiver: read-only access (no @ needed)
+	print("Current counter value:")
+	print(it.value)
+}
+
+fn main (...string argv) {
+	c := counter{
+		value: 41,
+	}
+	
+	// Increment using pointer receiver
+	c.increment()
+	
+	// Display using value receiver
+	c.display()
+}

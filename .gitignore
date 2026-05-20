@@ -1,1 +1,4 @@
 .idea/
+.antigravitycli/
+florence
+*.wasm
